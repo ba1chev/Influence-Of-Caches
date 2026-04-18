@@ -24,7 +24,7 @@ public:
     CacheLevel() = default;
     CacheLevel(size_t sizeBytes, size_t lineBytes, size_t ways, std::string name);
 
-    bool access(uint64_t addr);
+    bool access(uint64_t address);
     void reset();
 
     const CacheStats& statistics() const;
@@ -38,8 +38,8 @@ inline CacheLevel::CacheLevel(size_t sizeBytes, size_t lineBytes, size_t ways, s
     sizeBytes(sizeBytes), lineBytes(lineBytes), ways(ways),
     numberOfSets(sizeBytes / (lineBytes * ways)), name(std::move(name)), sets(numberOfSets) {}
 
-inline bool CacheLevel::access(uint64_t addr) {
-    uint64_t lineId = addr / this->lineBytes;
+inline bool CacheLevel::access(uint64_t address) {
+    uint64_t lineId = address / this->lineBytes;
     uint64_t set = lineId % this->numberOfSets;
     uint64_t tag = lineId / this->numberOfSets;
     auto& bucket = this->sets[set];
