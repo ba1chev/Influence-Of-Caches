@@ -62,6 +62,7 @@ namespace {
             else if (token == "nearly_sorted") out.push_back(Distribution::NearlySorted);
             else if (token == "few_unique") out.push_back(Distribution::FewUnique);
         }
+
         return out;
     }
 
@@ -73,6 +74,7 @@ namespace {
         while (std::getline(ss, token, ',')) {
             if (!token.empty()) out.push_back(token);
         }
+        
         return out;
     }
 
