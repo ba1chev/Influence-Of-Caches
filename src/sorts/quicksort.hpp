@@ -1,0 +1,78 @@
+#pragma once
+
+#include <stddef.h>
+
+#include <algorithm>
+#include <iterator>
+
+#include "insertion_sort.hpp"
+
+namespace detail {
+    template <class It>
+    inline It median3Partition(It low, It hight) {
+        It middle = low + (hight - low) / 2;
+        hight -= 1;
+
+        if (*middle < *low) std::iter_swap(low, middle);
+        if (*hight  < *low) std::iter_swap(low, hight);
+        if (*hight  < *middle) std::iter_swap(middle, hight);
+        
+        std::iter_swap(middle, hight - 1);
+        auto pivot = *(hight - 1);
+        It i = low, j = hight - 1;
+
+        for (;;) {
+            while (*++i < pivot) {}
+            while (pivot < *--j) {}
+            if (i >= j) break;
+            std::iter_swap(i, j);
+        }
+        
+        std::iter_swap(i, hight - 1);
+        return i;
+    }
+
+    template <class It>
+    void mtunedRecurse(It low, It hight, ptrdiff_t k) {
+        while (hight - low > k) {
+            It p = median3Partition(low, hight);
+
+            if (p - low < hight - p) {
+                mtunedRecurse(low, p, k);
+                low = p + 1;
+            } else {
+                mtunedRecurse(p + 1, hight, k);
+                hight = p;
+            }
+        }
+
+        insertionSort(low, hight);
+    }
+
+    template <class It>
+    void sedgewickRecurse(It lo, It hi, ptrdiff_t k) {
+        while (hi - lo > k) {
+            It p = median3Partition(lo, hi);
+            if (p - lo < hi - p) {
+                sedgewickRecurse(lo, p, k);
+                lo = p + 1;
+            } else {
+                sedgewickRecurse(p + 1, hi, k);
+                hi = p;
+            }
+        }
+    }
+}
+
+template <class It>
+inline void mtunedQuicksort(It low, It hight, ptrdiff_t k = 16) {
+    if (hight - low < 2) return;
+    detail::mtunedRecurse(low, hight, k);
+}
+
+template <class It>
+inline void sedgewickQuicksort(It low, It hight, ptrdiff_t k = 16) {
+    if (hight - low < 2) return;
+    detail::sedgewickRecurse(low, hight, k);
+    insertionSort(low, hight);
+}
