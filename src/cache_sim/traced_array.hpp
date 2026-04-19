@@ -3,7 +3,9 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#include "cache_sim.hpp"
+#include "cache_stats.hpp"
+#include "cache_level.hpp"
+#include "hierarchy.hpp"
 
 template <class T>
 class TracedArray {
