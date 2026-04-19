@@ -14,6 +14,7 @@ inline mach_timebase_info_data_t& timebase() {
 
     return tb;
 }
+
 inline uint64_t nowNs() {
     auto& tb = timebase();
     return mach_absolute_time() * tb.numer / tb.denom;
