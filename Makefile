@@ -27,7 +27,6 @@ $(BIN)/bench: $(SRC)/bench/bench.cpp \
 	$(CXX) $(CXXFLAGS) $< -o $@ $(LDFLAGS)
 
 $(BIN)/sim_bench: $(SRC)/sim_bench/sim_bench.cpp \
-                  $(SRC)/cache_sim/cache_sim.hpp \
                   $(SRC)/cache_sim/cache_stats.hpp \
                   $(SRC)/cache_sim/cache_level.hpp \
                   $(SRC)/cache_sim/hierarchy.hpp \

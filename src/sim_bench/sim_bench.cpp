@@ -11,7 +11,9 @@
 #include <vector>
 
 #include "../bench/distributions.hpp"
-#include "../cache_sim/cache_sim.hpp"
+#include "../cache_sim/cache_stats.hpp"
+#include "../cache_sim/cache_level.hpp"
+#include "../cache_sim/hierarchy.hpp"
 #include "../cache_sim/traced_sorts.hpp"
 
 namespace {
