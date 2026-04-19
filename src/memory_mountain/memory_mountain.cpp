@@ -7,7 +7,7 @@
 #include <cstring>
 #include <vector>
 
-#include "src/bench/timing.hpp"
+#include "../bench/timing.hpp"
 
 namespace {
     constexpr size_t MAX_BYTES = 256ull << 20;   // 256 MiB
