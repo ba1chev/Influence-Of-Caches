@@ -18,7 +18,7 @@
 #include "../bench/timing.hpp"
 
 namespace {
-    constexpr int FANOUT = 257;
+    constexpr int FANOUT = 256 + 1;
     constexpr int EOS = 256;
     constexpr size_t THRESHOLD = 8192;
 
@@ -58,6 +58,7 @@ namespace {
         for (;;) {
             int b = branch(str, depth);
             Slot& slot = current->slots[b];
+            
             if (slot.isNode) {
                 current = slot.node.get();
                 depth += 1;
