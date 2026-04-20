@@ -17,7 +17,7 @@ private:
     size_t ways = 0;
     size_t numberOfSets = 0;
     std::string name;
-    std::vector<std::list<uint64_t>> sets;
+    std::vector<std::list<uint64_t>> sets; // std::list<...> is good for middle access, not like std::stack<...>
     CacheStats stats;
 
 public:
@@ -46,7 +46,11 @@ inline bool CacheLevel::access(uint64_t address) {
 
     for (auto iter = bucket.begin(); iter != bucket.end(); iter++) {
         if (*iter == tag) {
-            if (iter != bucket.begin()) bucket.splice(bucket.begin(), bucket, iter);
+            // ensure that current data is flagged as LRU
+            if (iter != bucket.begin()) {
+                bucket.splice(bucket.begin(), bucket, iter);
+            }
+
             this->stats.hits += 1;
             return true;
         }
@@ -55,6 +59,7 @@ inline bool CacheLevel::access(uint64_t address) {
     this->stats.misses += 1;
     bucket.push_front(tag);
 
+    // removes the last recently used
     if (bucket.size() > this->ways) {
         bucket.pop_back();
         this->stats.evictions += 1;
