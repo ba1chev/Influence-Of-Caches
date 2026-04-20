@@ -10,11 +10,12 @@
 #include "../bench/timing.hpp"
 
 namespace {
-    constexpr size_t MAX_BYTES = 256ull << 20;   // 256 MiB
-    constexpr size_t MIN_BYTES = 32 << 10;      // 32 KiB
+    constexpr size_t MAX_BYTES = 256ull << 20; // 256 MiB
+    constexpr size_t MIN_BYTES = 32 << 10; // 32 KiB
 
     __attribute__((noinline))
     uint64_t runPass(const int32_t* data, size_t nElems, size_t strideElems) {
+        // fictive variable — the compiler will remove the loop if it is not useful in some way
         uint64_t accumulator = 0;
         size_t currentIndex = 0;
         
@@ -59,20 +60,25 @@ int main() {
             size_t strideElems = sB / sizeof(int32_t);
             if (strideElems == 0) strideElems = 1;
 
+            // inline assembly operation for telling the compiler that the value is important to us
             volatile uint64_t sink = 0;
+            // pre-caching in L1 (reduce cache misses)
             sink += runPass(buffer.data(), nElems, strideElems);
 
             uint64_t startTime = nowNs();
             uint64_t bytesTouched = 0;
 
+            // at least 10x the OS scheduler quantum: 1ms -> 0.1, so 50ms -> 5
             while ((nowNs() - startTime) < 50'000'000ULL) {
                 sink += runPass(buffer.data(), nElems, strideElems);
                 bytesTouched += (nElems / strideElems) * sizeof(int32_t);
             }
 
             uint64_t endTime = nowNs();
+            // tells the compiler that there is some external usage of this value (could be modified at some point)
             doNotOptimize(sink);
 
+            // some maths
             double secs = double(endTime - startTime) * 1e-9;
             double gibS = (double(bytesTouched) / (1024.0 * 1024.0 * 1024.0)) / secs;
             std::printf("%zu,%zu,%.3f\n", bytes, sB, gibS);

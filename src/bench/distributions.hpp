@@ -16,8 +16,8 @@ enum class Distribution {
     FewUnique
 };
 
-inline const char* distName(Distribution d) {
-    switch (d) {
+inline const char* distName(Distribution distrubution) {
+    switch (distrubution) {
         case Distribution::Uniform: return "uniform";
         case Distribution::Sorted: return "sorted";
         case Distribution::Reverse: return "reverse";

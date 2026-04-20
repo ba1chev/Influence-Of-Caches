@@ -2,6 +2,7 @@
 
 #include <stdint.h>
 
+// preprocessor logic for timing
 #if defined(__APPLE__)
 #include <mach/mach_time.h>
 
@@ -28,7 +29,8 @@ inline uint64_t nowNs() {
 }
 #endif
 
+// prevents the compiler from removing computations whose result is "unused"
 template <class T>
-inline __attribute__((always_inline)) void doNotOptimize(T& v) {
-    asm volatile("" : "+r,m"(v) : : "memory");
+inline __attribute__((always_inline)) void doNotOptimize(T& value) {
+    asm volatile("" : "+r,m"(value) : : "memory");
 }
