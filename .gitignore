@@ -5,3 +5,4 @@ results/*.csv
 results/figures/*.pdf
 *.o
 *.dSYM/
+a.out
