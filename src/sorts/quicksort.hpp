@@ -14,8 +14,8 @@ namespace detail {
         hight -= 1;
 
         if (*middle < *low) std::iter_swap(low, middle);
-        if (*hight  < *low) std::iter_swap(low, hight);
-        if (*hight  < *middle) std::iter_swap(middle, hight);
+        if (*hight < *low) std::iter_swap(low, hight);
+        if (*hight < *middle) std::iter_swap(middle, hight);
         
         std::iter_swap(middle, hight - 1);
         auto pivot = *(hight - 1);
