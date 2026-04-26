@@ -20,7 +20,7 @@ namespace {
     const std::vector<std::string> ALGOS = {
         "qs_sedgewick", "qs_mtuned",
         "radix_naive", "radix_swc",
-        "msort_base", "msort_tiled"
+        "msort_base", "msort_tiled", "msort_multi"
     };
 
     void runOne(const std::string& algorithm, std::vector<uint32_t> work,
@@ -33,6 +33,7 @@ namespace {
         else if (algorithm == "radix_swc") traced::radixLsdSwc(work, hierarchy);
         else if (algorithm == "msort_base") traced::baseMergesort(work, hierarchy);
         else if (algorithm == "msort_tiled") traced::tiledMergesort(work, hierarchy);
+        else if (algorithm == "msort_multi") traced::multiMergesort(work, hierarchy);
         else {
             std::fprintf(stderr, "unknown traced algo: %s\n", algorithm.c_str());
             return;

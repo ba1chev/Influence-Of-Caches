@@ -281,4 +281,93 @@ namespace traced {
             }
         }
     }
+
+    struct HeapEntry {
+    public:
+        uint32_t key;
+        uint32_t run;
+    };
+
+    inline void heapSiftDown(HeapEntry* heap, int n, int i) {
+        while (true) {
+            int c0 = 4 * i + 1;
+            if (c0 >= n) return;
+            int best = c0;
+            int cEnd = std::min(c0 + 4, n);
+
+            for (int c = c0 + 1; c < cEnd; c++) {
+                if (heap[c].key < heap[best].key) best = c;
+            }
+
+            if (heap[best].key < heap[i].key) {
+                std::swap(heap[i], heap[best]);
+                i = best;
+            } else {
+                return;
+            }
+        }
+    }
+
+    inline void heapBuild(HeapEntry* heap, int n) {
+        for (int i = n / 4; i >= 0; i--) {
+            heapSiftDown(heap, n, i);
+        }
+    }
+
+    inline void multiMergesort(std::vector<uint32_t>& inputVector, Hierarchy& hierarchy, size_t tileBytes = 8 * 1024 * 1024) {
+        const size_t n = inputVector.size();
+        if (n < 2) return;
+
+        std::vector<uint32_t> aux(n);
+        const size_t m = std::max<size_t>(1, tileBytes / sizeof(uint32_t));
+
+        for (size_t low = 0; low < n; low += m) {
+            size_t hi = std::min(low + m, n);
+            tMsortRec(inputVector.data(), aux.data(), low, hi, hierarchy);
+        }
+
+        const size_t k = (n + m - 1) / m;
+        if (k == 1) return;
+
+        std::vector<size_t> cursor(k), end(k);
+        for (size_t i = 0; i < k; i++) {
+            cursor[i] = i * m;
+            end[i] = std::min(i * m + m, n);
+        }
+
+        std::vector<HeapEntry> heap;
+        heap.reserve(k);
+
+        for (size_t i = 0; i < k; i++) {
+            uint32_t v = traceLoad(inputVector.data(), cursor[i], hierarchy);
+            cursor[i]++;
+            heap.push_back({v, static_cast<uint32_t>(i)});
+        }
+
+        heapBuild(heap.data(), static_cast<int>(heap.size()));
+        size_t out = 0;
+
+        while (!heap.empty()) {
+            auto top = heap.front();
+            traceStore(aux.data(), out, top.key, hierarchy);
+            out++;
+            uint32_t r = top.run;
+
+            if (cursor[r] < end[r]) {
+                uint32_t v = traceLoad(inputVector.data(), cursor[r], hierarchy);
+                cursor[r]++;
+                heap.front() = {v, r};
+                heapSiftDown(heap.data(), static_cast<int>(heap.size()), 0);
+            } else {
+                heap.front() = heap.back();
+                heap.pop_back();
+
+                if (!heap.empty()) {
+                    heapSiftDown(heap.data(), static_cast<int>(heap.size()), 0);
+                }
+            }
+        }
+
+        inputVector.swap(aux);
+    }
 }
