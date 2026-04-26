@@ -3,6 +3,7 @@
 #include <stdint.h>
 
 struct CacheStats {
+public:
     uint64_t hits = 0;
     uint64_t misses = 0;
     uint64_t evictions = 0;
