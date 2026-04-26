@@ -10,6 +10,29 @@ All inputs are **uniform random uint32** keys. Configuration (N sizes,
 trial counts, cache parameters) is hardcoded — no command-line flags
 needed.
 
+## Target hardware
+
+Apple M4 Pro (12-core: 8P + 4E), 48 GB unified memory, macOS.
+
+| Property | P-core (perflevel 0) | E-core (perflevel 1) |
+|---|---|---|
+| L1D cache | 128 KiB, 8-way | 64 KiB, 8-way |
+| L1I cache | 192 KiB | 128 KiB |
+| L2 cache | 16 MiB shared / 4 cores, 16-way | 4 MiB shared / 4 cores, 16-way |
+| SLC (system-level cache) | ~24 MiB shared across all cores, 16-way | (same) |
+| Cache line | 128 bytes | 128 bytes |
+| Page size | 16 KiB | 16 KiB |
+| P-core frequency | ~4.5 GHz (boost) | — |
+
+The 128-byte cache line (vs 64 on x86) means each scatter write in
+naive radix sort touches twice as much data per miss. The 16 KiB page
+size tightens DTLB reach, making a 256-bucket radix sort even more
+expensive than on 4 KiB-page machines.
+
+The cache simulator (`src/cache_sim/hierarchy.hpp`) uses the P-core
+parameters: L1D 128 KiB / 8-way, L2 16 MiB / 16-way, SLC 24 MiB /
+16-way, 128-byte lines.
+
 ## Algorithms
 
 | Family | Naive variant | Cache-tuned variant |
