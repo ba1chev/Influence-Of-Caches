@@ -69,10 +69,10 @@ inline void tiledMergesort(std::vector<T>& inputVector, size_t tileBytes = 8 * 1
     const size_t m = std::max<size_t>(1, tileBytes / sizeof(T));
 
     // we compute a window with the size of the tile and basically iterate over the array
-    for (size_t lowe = 0; lowe < n; lowe += m) {
-        size_t hight = std::min(lowe + m, n);
+    for (size_t low = 0; low < n; low += m) {
+        size_t hight = std::min(low + m, n);
         // sort the current tile (window)
-        detail::baseMsortRec(inputVector.data(), aux.data(), lowe, hight);
+        detail::baseMsortRec(inputVector.data(), aux.data(), low, hight);
     }
 
     // only the last computed tile remains hot in the cache, so this phase pays many cache misses

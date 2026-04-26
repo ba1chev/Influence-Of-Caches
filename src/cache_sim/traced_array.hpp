@@ -37,7 +37,6 @@ public:
     size_t length() const;
 };
 
-
 template <class T>
 TracedArray<T>::Ref::Ref(T* ptr, Hierarchy* hierarchy): 
     ptr(ptr), hierarchy(hierarchy) {}
