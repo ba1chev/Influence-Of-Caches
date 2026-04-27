@@ -9,7 +9,7 @@ if [[ ! -x ./bin/bench ]]; then
   exit 1
 fi
 
-ALGOS=(std_sort qs_sedgewick qs_mtuned radix_naive radix_swc msort_base msort_tiled msort_multi)
+ALGOS=(std_sort qs_sedgewick qs_mtuned radix_naive radix_swc msort_base msort_tiled msort_multi heap_naive heap_tuned)
 NS=(4096 16384 65536 262144 1048576 4194304 16777216)
 TRIALS_LOW=1
 TRIALS_HIGH=5

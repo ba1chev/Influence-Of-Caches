@@ -370,4 +370,86 @@ namespace traced {
 
         inputVector.swap(aux);
     }
+
+    inline void tBinaryHeapSiftDown(uint32_t* data, size_t n, size_t i, Hierarchy& hierarchy) {
+        for (;;) {
+            size_t left = 2 * i + 1;
+            if (left >= n) return;
+            size_t best = left;
+            size_t right = left + 1;
+
+            uint32_t vBest = traceLoad(data, best, hierarchy);
+            if (right < n) {
+                uint32_t vRight = traceLoad(data, right, hierarchy);
+                if (vBest < vRight) { best = right; vBest = vRight; }
+            }
+
+            uint32_t vi = traceLoad(data, i, hierarchy);
+            if (vi < vBest) {
+                traceStore(data, i, vBest, hierarchy);
+                traceStore(data, best, vi, hierarchy);
+                i = best;
+            } else {
+                return;
+            }
+        }
+    }
+
+    inline void tQuadHeapSiftDown(uint32_t* data, size_t n, size_t i, Hierarchy& hierarchy) {
+        for (;;) {
+            size_t c0 = 4 * i + 1;
+            if (c0 >= n) return;
+            size_t best = c0;
+            size_t cEnd = std::min(c0 + 4, n);
+
+            uint32_t vBest = traceLoad(data, best, hierarchy);
+            for (size_t c = c0 + 1; c < cEnd; c++) {
+                uint32_t vc = traceLoad(data, c, hierarchy);
+                if (vBest < vc) { best = c; vBest = vc; }
+            }
+
+            uint32_t vi = traceLoad(data, i, hierarchy);
+            if (vi < vBest) {
+                traceStore(data, i, vBest, hierarchy);
+                traceStore(data, best, vi, hierarchy);
+                i = best;
+            } else {
+                return;
+            }
+        }
+    }
+
+    inline void heapsortNaive(std::vector<uint32_t>& inputVector, Hierarchy& hierarchy) {
+        size_t n = inputVector.size();
+        if (n < 2) return;
+        uint32_t* data = inputVector.data();
+
+        for (size_t i = n / 2; i-- > 0;)
+            tBinaryHeapSiftDown(data, n, i, hierarchy);
+
+        for (size_t i = n - 1; i > 0; i--) {
+            uint32_t v0 = traceLoad(data, 0, hierarchy);
+            uint32_t vi = traceLoad(data, i, hierarchy);
+            traceStore(data, 0, vi, hierarchy);
+            traceStore(data, i, v0, hierarchy);
+            tBinaryHeapSiftDown(data, i, 0, hierarchy);
+        }
+    }
+
+    inline void heapsortCacheTuned(std::vector<uint32_t>& inputVector, Hierarchy& hierarchy) {
+        size_t n = inputVector.size();
+        if (n < 2) return;
+        uint32_t* data = inputVector.data();
+
+        for (size_t i = (n - 2) / 4 + 1; i-- > 0;)
+            tQuadHeapSiftDown(data, n, i, hierarchy);
+
+        for (size_t i = n - 1; i > 0; i--) {
+            uint32_t v0 = traceLoad(data, 0, hierarchy);
+            uint32_t vi = traceLoad(data, i, hierarchy);
+            traceStore(data, 0, vi, hierarchy);
+            traceStore(data, i, v0, hierarchy);
+            tQuadHeapSiftDown(data, i, 0, hierarchy);
+        }
+    }
 }

@@ -11,6 +11,7 @@
 #include "../sorts/quicksort.hpp"
 #include "../sorts/radixsort.hpp"
 #include "../sorts/mergesort.hpp"
+#include "../sorts/heapsort.hpp"
 #include "distributions.hpp"
 #include "timing.hpp"
 
@@ -27,7 +28,8 @@ namespace {
     const std::vector<std::string> ALGOS = {
         "std_sort", "qs_sedgewick", "qs_mtuned",
         "radix_naive", "radix_swc",
-        "msort_base", "msort_tiled", "msort_multi"
+        "msort_base", "msort_tiled", "msort_multi",
+        "heap_naive", "heap_tuned"
     };
 
     void runAlgorithm(const std::string& algorithm, std::vector<uint32_t>& inputVector) {
@@ -39,6 +41,8 @@ namespace {
         else if (algorithm == "msort_base") baseMergesort(inputVector);
         else if (algorithm == "msort_tiled") tiledMergesort(inputVector);
         else if (algorithm == "msort_multi") multiMergesort(inputVector);
+        else if (algorithm == "heap_naive") heapsortNaive(inputVector.begin(), inputVector.end());
+        else if (algorithm == "heap_tuned") heapsortCacheTuned(inputVector.begin(), inputVector.end());
         else {
             std::fprintf(stderr, "unknown algo: %s\n", algorithm.c_str());
             std::exit(2);

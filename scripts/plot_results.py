@@ -18,7 +18,9 @@ ALGO_ORDER = [
     "msort_tiled",
     "msort_multi",
     "radix_naive",
-    "radix_swc"
+    "radix_swc",
+    "heap_naive",
+    "heap_tuned"
 ]
 
 COLORS = {
@@ -29,7 +31,9 @@ COLORS = {
     "msort_tiled":  "#1a6b1a",
     "msort_multi":  "#155b15",
     "radix_naive":  "#d62728",
-    "radix_swc":    "#8b1a1b"
+    "radix_swc":    "#8b1a1b",
+    "heap_naive":   "#ff7f0e",
+    "heap_tuned":   "#cc5500"
 }
 
 MARKERS = {
@@ -40,7 +44,9 @@ MARKERS = {
     "msort_tiled":  "v",
     "msort_multi":  "D",
     "radix_naive":  "P",
-    "radix_swc":    "*"
+    "radix_swc":    "*",
+    "heap_naive":   "h",
+    "heap_tuned":   "H"
 }
 
 

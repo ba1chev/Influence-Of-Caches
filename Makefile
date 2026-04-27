@@ -22,6 +22,7 @@ $(BIN)/bench: $(SRC)/bench/bench.cpp \
               $(SRC)/sorts/radixsort.hpp \
               $(SRC)/sorts/mergesort.hpp \
               $(SRC)/sorts/insertion_sort.hpp \
+              $(SRC)/sorts/heapsort.hpp \
               $(SRC)/bench/distributions.hpp \
               $(SRC)/bench/timing.hpp | $(BIN)
 	$(CXX) $(CXXFLAGS) $< -o $@ $(LDFLAGS)
