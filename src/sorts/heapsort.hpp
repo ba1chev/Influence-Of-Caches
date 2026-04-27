@@ -3,6 +3,8 @@
 #include <algorithm>
 
 namespace detail {
+    // binary heap: children at 2i+1, 2i+2 — each sift traverses O(log₂ n) levels,
+    // jumping to distant array positions that likely map to different cache lines
     template <class It>
     void binaryHeapSiftDown(It data, ptrdiff_t n, ptrdiff_t i) {
         for (;;) {
@@ -23,6 +25,8 @@ namespace detail {
         }
     }
 
+    // 4-ary heap: children at 4i+1..4i+4 — halves tree depth vs binary,
+    // so each sift touches fewer cache lines (LaMarca & Ladner's cache-tuned variant)
     template <class It>
     void quadHeapSiftDown(It data, ptrdiff_t n, ptrdiff_t i) {
         for (;;) {
@@ -51,9 +55,11 @@ inline void heapsortNaive(It low, It hight) {
     ptrdiff_t n = hight - low;
     if (n < 2) return;
 
+    // Floyd's bottom-up heap construction — O(n)
     for (ptrdiff_t i = n / 2 - 1; i >= 0; i--)
         detail::binaryHeapSiftDown(low, n, i);
 
+    // extract-max loop: swap root to end, shrink heap, restore heap property
     for (ptrdiff_t i = n - 1; i > 0; i--) {
         std::iter_swap(low, low + i);
         detail::binaryHeapSiftDown(low, i, 0);
@@ -65,6 +71,7 @@ inline void heapsortCacheTuned(It low, It hight) {
     ptrdiff_t n = hight - low;
     if (n < 2) return;
 
+    // 4-ary heap build — last internal node is at (n-2)/4
     for (ptrdiff_t i = (n - 2) / 4; i >= 0; i--)
         detail::quadHeapSiftDown(low, n, i);
 
