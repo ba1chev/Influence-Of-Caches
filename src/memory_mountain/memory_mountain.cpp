@@ -68,7 +68,7 @@ int main() {
             uint64_t startTime = nowNs();
             uint64_t bytesTouched = 0;
 
-            // at least 10x the OS scheduler quantum: 1ms -> 0.1, so 50ms -> 5
+            // at least 10x the OS scheduler quantum: 10ms -> 1, so 50ms -> 5
             while ((nowNs() - startTime) < 50'000'000ULL) {
                 sink += runPass(buffer.data(), nElems, strideElems);
                 bytesTouched += (nElems / strideElems) * sizeof(int32_t);
