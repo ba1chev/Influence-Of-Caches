@@ -14,7 +14,7 @@
 
 namespace {
     const std::vector<size_t> NS = {
-        1u << 12, 1u << 14, 1u << 16, 1u << 18, 1u << 20
+        1u << 12, 1u << 14, 1u << 16, 1u << 18, 1u << 20, 1u << 22
     };
 
     const std::vector<std::string> ALGOS = {
