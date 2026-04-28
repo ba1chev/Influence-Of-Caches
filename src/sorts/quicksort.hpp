@@ -55,15 +55,16 @@ namespace detail {
     }
 
     template <class It>
-    void sedgewickRecurse(It lo, It hi, ptrdiff_t k) {
-        while (hi - lo > k) {
-            It p = median3Partition(lo, hi);
-            if (p - lo < hi - p) {
-                sedgewickRecurse(lo, p, k);
-                lo = p + 1;
+    void sedgewickRecurse(It low, It hight, ptrdiff_t k) {
+        while (hight - low > k) {
+            It p = median3Partition(low, hight);
+            
+            if (p - low < hight - p) {
+                sedgewickRecurse(low, p, k);
+                low = p + 1;
             } else {
-                sedgewickRecurse(p + 1, hi, k);
-                hi = p;
+                sedgewickRecurse(p + 1, hight, k);
+                hight = p;
             }
         }
         // small partitions are left unsorted — a single insertion sort pass at the end cleans up
