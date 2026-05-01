@@ -60,25 +60,59 @@ def style_axis(ax):
 
 
 # ============================================================
-# CHART 1: Quicksort — L1 misses/key
+# CHART 1: Quicksort — 3 subplots: L1 misses/key, refs/key, cycles/key
 # ============================================================
-fig, ax = plt.subplots(figsize=(8, 5))
+fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(16, 5))
 
+# Compute refs_per_key
+sim_med['refs_per_key'] = sim_med['total_refs'] / sim_med['n']
+
+# Left: L1 misses/key
 for algo in ['qs_sedgewick', 'qs_mtuned']:
     data = sim_med[sim_med['algorithm'] == algo]
-    ax.plot(data['n'], data['l1_misses_per_key'],
+    ax1.plot(data['n'], data['l1_misses_per_key'],
             marker=MARKERS[algo], color=COLORS[algo], linewidth=2.0,
             markersize=7, markeredgecolor='white', markeredgewidth=0.8,
             label=algo, zorder=3)
 
-style_axis(ax)
-ax.set_ylabel('L1 cache misses per key', fontsize=10, labelpad=8)
-ax.set_title('Quicksort: Cache-Tuned vs Sedgewick (L1 Misses)',
-             fontsize=13, fontweight='bold', pad=12)
-ax.legend(fontsize=10, framealpha=0.9, edgecolor='#cccccc')
-add_cache_lines(ax)
+style_axis(ax1)
+ax1.set_ylabel('L1 cache misses per key', fontsize=10, labelpad=8)
+ax1.set_title('L1 Cache Misses', fontsize=12, fontweight='bold', pad=10)
+ax1.legend(fontsize=9, framealpha=0.9, edgecolor='#cccccc')
+add_cache_lines(ax1)
 
-plt.tight_layout()
+# Middle: memory refs per key (proxy for instruction count)
+for algo in ['qs_sedgewick', 'qs_mtuned']:
+    data = sim_med[sim_med['algorithm'] == algo]
+    ax2.plot(data['n'], data['refs_per_key'],
+            marker=MARKERS[algo], color=COLORS[algo], linewidth=2.0,
+            markersize=7, markeredgecolor='white', markeredgewidth=0.8,
+            label=algo, zorder=3)
+
+style_axis(ax2)
+ax2.set_ylabel('Memory references per key', fontsize=10, labelpad=8)
+ax2.set_title('Memory References (≈ instructions)', fontsize=12, fontweight='bold', pad=10)
+ax2.legend(fontsize=9, framealpha=0.9, edgecolor='#cccccc')
+add_cache_lines(ax2)
+
+# Right: cycles/key (wall-clock)
+for algo in ['qs_sedgewick', 'qs_mtuned']:
+    data = bench_med[bench_med['algorithm'] == algo]
+    ax3.plot(data['n'], data['cycles_per_key'],
+            marker=MARKERS[algo], color=COLORS[algo], linewidth=2.0,
+            markersize=7, markeredgecolor='white', markeredgewidth=0.8,
+            label=algo, zorder=3)
+
+style_axis(ax3)
+ax3.set_ylabel('Cycles per key (wall-clock)', fontsize=10, labelpad=8)
+ax3.set_title('Wall-Clock Performance', fontsize=12, fontweight='bold', pad=10)
+ax3.legend(fontsize=9, framealpha=0.9, edgecolor='#cccccc')
+add_cache_lines(ax3)
+
+fig.suptitle('Quicksort: Cache-Tuned vs Sedgewick — Full Comparison',
+             fontsize=13, fontweight='bold', y=0.98)
+
+plt.tight_layout(rect=[0, 0, 1, 0.94])
 plt.savefig('results/quicksort_l1_comparison.png', dpi=300, bbox_inches='tight',
             facecolor='white')
 plt.close()
